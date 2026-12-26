@@ -9,8 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
+import { useImeGuard } from "@/lib/ime";
 
 export default function SetupPage() {
+  const ime = useImeGuard();
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -29,6 +31,7 @@ export default function SetupPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (ime.isImeActive()) return;
     if (password !== confirm) {
       setError("The two passwords do not match");
       return;
@@ -78,7 +81,7 @@ export default function SetupPage() {
             <h2 className="text-2xl font-medium tracking-tight">Set the password</h2>
             <p className="mx-auto max-w-xl text-muted-foreground">This is the first run of ARTEX; set a login password for the account (at least 8 characters)</p>
           </div>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <form {...ime.formProps} onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="password">New password</Label>
               <Input

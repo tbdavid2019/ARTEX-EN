@@ -28,6 +28,7 @@ type Props = Omit<React.ComponentProps<"textarea">, "value" | "onChange" | "ref"
 export function MentionTextarea({ value, onValueChange, onKeyDown, className, inputGroup, disabled, ...props }: Props) {
   const textarea = React.useRef<HTMLTextAreaElement>(null);
   const composing = React.useRef(false);
+  const lastCompositionEndAt = React.useRef(-Infinity);
   const pendingKeyboardIndex = React.useRef<number | null>(null);
   const [cursor, setCursor] = React.useState<number | null>(null);
   const [dismissed, setDismissed] = React.useState(false);
@@ -150,7 +151,14 @@ export function MentionTextarea({ value, onValueChange, onKeyDown, className, in
   }
 
   function keyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (composing.current || event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (
+      composing.current ||
+      event.nativeEvent.isComposing ||
+      event.keyCode === 229 ||
+      Date.now() - lastCompositionEndAt.current < 120
+    ) {
+      return;
+    }
     if (open) {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -215,6 +223,10 @@ export function MentionTextarea({ value, onValueChange, onKeyDown, className, in
                 composing.current = true;
               }}
               onCompositionEnd={() => {
+                composing.current = false;
+                lastCompositionEndAt.current = Date.now();
+              }}
+              onBlur={() => {
                 composing.current = false;
               }}
               onKeyDown={keyDown}

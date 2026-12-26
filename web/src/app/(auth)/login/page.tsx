@@ -13,8 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
+import { useImeGuard } from "@/lib/ime";
 
 export default function LoginPage() {
+  const ime = useImeGuard();
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -61,6 +63,7 @@ export default function LoginPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (ime.isImeActive()) return;
     if (!agreed) {
       setError("Please read and accept the Terms of Use first");
       return;
@@ -106,7 +109,7 @@ export default function LoginPage() {
             <h2 className="text-2xl font-medium tracking-tight">Sign in</h2>
             <p className="mx-auto max-w-xl text-muted-foreground">Welcome back; enter your password to continue using ARTEX</p>
           </div>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <form {...ime.formProps} onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="username">Username</Label>
               <Input id="username" value="ARTEX" readOnly className="bg-muted text-muted-foreground" />

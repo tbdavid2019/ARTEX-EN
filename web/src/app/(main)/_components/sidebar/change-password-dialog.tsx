@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
+import { useImeGuard } from "@/lib/ime";
 
 export function ChangePasswordDialog({
   open,
@@ -24,6 +25,7 @@ export function ChangePasswordDialog({
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
 }) {
+  const ime = useImeGuard();
   const [oldPassword, setOldPassword] = React.useState("");
   const [newPassword, setNewPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
@@ -40,6 +42,7 @@ export function ChangePasswordDialog({
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (ime.isImeActive()) return;
     if (!oldPassword || !newPassword) {
       toast.error("Please fill in the current password and the new one");
       return;
@@ -62,7 +65,7 @@ export function ChangePasswordDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
-        <form onSubmit={submit}>
+        <form {...ime.formProps} onSubmit={submit}>
           <DialogHeader>
             <DialogTitle>Change the password</DialogTitle>
             <DialogDescription>

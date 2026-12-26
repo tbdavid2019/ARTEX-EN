@@ -25,6 +25,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/componen
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { SideQuestions } from "@/hooks/use-side-questions";
+import { useImeGuard } from "@/lib/ime";
 import { cn } from "@/lib/utils";
 
 type ComposerLayout = "inline" | "stacked";
@@ -57,6 +58,7 @@ function SidePanel({
   composerLayout: ComposerLayout;
 }) {
   const inlineComposer = composerLayout === "inline";
+  const ime = useImeGuard();
   const [confirm, setConfirm] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
@@ -169,8 +171,11 @@ function SidePanel({
             maxLength={4000}
             disabled={side.busy}
             onChange={(event) => side.setDraft(event.target.value)}
+            onCompositionStart={ime.onCompositionStart}
+            onCompositionEnd={ime.onCompositionEnd}
+            onBlur={ime.onBlur}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              if (event.key === "Enter" && !event.shiftKey && !ime.isImeActive(event.nativeEvent)) {
                 event.preventDefault();
                 void side.ask(side.draft);
               }
