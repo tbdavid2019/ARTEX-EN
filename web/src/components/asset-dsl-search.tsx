@@ -277,6 +277,8 @@ export function AssetDslSearch({
   count?: number;
 }) {
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const composingRef = React.useRef(false);
+  const lastCompositionEndRef = React.useRef(0);
   const [suggestions, setSuggestions] = React.useState<DslSuggestion[]>([]);
   const [selIdx, setSelIdx] = React.useState(0);
   const [open, setOpen] = React.useState(false);
@@ -315,6 +317,14 @@ export function AssetDslSearch({
   );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (
+      e.nativeEvent.isComposing ||
+      composingRef.current ||
+      e.keyCode === 229 ||
+      Date.now() - lastCompositionEndRef.current < 120
+    ) {
+      return;
+    }
     if (!open || suggestions.length === 0) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -344,10 +354,20 @@ export function AssetDslSearch({
           placeholder="DSL search: domain=example AND status_code>=400"
           value={query}
           onChange={handleChange}
+          onCompositionStart={() => {
+            composingRef.current = true;
+          }}
+          onCompositionEnd={() => {
+            composingRef.current = false;
+            lastCompositionEndRef.current = Date.now();
+          }}
           onKeyDown={handleKeyDown}
           onFocus={() => refresh(query, cursorPos())}
           onClick={() => refresh(query, cursorPos())}
-          onBlur={() => setTimeout(() => setOpen(false), 120)}
+          onBlur={() => {
+            composingRef.current = false;
+            setTimeout(() => setOpen(false), 120);
+          }}
           className="h-8 pl-8 font-mono text-xs"
         />
         {open && suggestions.length > 0 && (

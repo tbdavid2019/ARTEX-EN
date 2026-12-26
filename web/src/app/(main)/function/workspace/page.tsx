@@ -73,6 +73,8 @@ export default function WorkspacePage() {
   const [loading, setLoading] = React.useState(true);
   const [edit, setEdit] = React.useState<EditState | null>(null);
   const [mkdirOpen, setMkdirOpen] = React.useState(false);
+  const mkdirComposingRef = React.useRef(false);
+  const mkdirLastCompEndRef = React.useRef(0);
   const [mkdirName, setMkdirName] = React.useState("");
   const uploadRef = React.useRef<HTMLInputElement>(null);
 
@@ -346,7 +348,27 @@ export default function WorkspacePage() {
             autoFocus
             value={mkdirName}
             onChange={(e) => setMkdirName(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && doMkdir()}
+            onCompositionStart={() => {
+              mkdirComposingRef.current = true;
+            }}
+            onCompositionEnd={() => {
+              mkdirComposingRef.current = false;
+              mkdirLastCompEndRef.current = Date.now();
+            }}
+            onBlur={() => {
+              mkdirComposingRef.current = false;
+            }}
+            onKeyDown={(e) => {
+              if (
+                e.nativeEvent.isComposing ||
+                mkdirComposingRef.current ||
+                e.keyCode === 229 ||
+                Date.now() - mkdirLastCompEndRef.current < 120
+              ) {
+                return;
+              }
+              if (e.key === "Enter") doMkdir();
+            }}
             placeholder="Folder name"
           />
           <DialogFooter>
